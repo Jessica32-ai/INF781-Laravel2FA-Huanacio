@@ -11,7 +11,6 @@ use BaconQrCode\Writer;
 
 class TwoFactorController extends Controller
 {
-    // Muestra la página de configuración 2FA con QR
     public function show(Request $request)
     {
         $user = $request->user();
@@ -32,17 +31,17 @@ class TwoFactorController extends Controller
             new RendererStyle(200),
             new SvgImageBackEnd()
         );
+
         $writer = new Writer($renderer);
         $qrCodeSvg = $writer->writeString($qrCodeUrl);
 
         return view('two-factor.setup', [
             'qrCodeSvg' => $qrCodeSvg,
-            'secret'    => $user->two_factor_secret,
-            'enabled'   => $user->two_factor_enabled,
+            'secret' => $user->two_factor_secret,
+            'enabled' => $user->two_factor_enabled,
         ]);
     }
 
-    // Activa 2FA después de verificar el código
     public function enable(Request $request)
     {
         $request->validate(['code' => 'required|string']);
@@ -62,12 +61,11 @@ class TwoFactorController extends Controller
             ->with('status', '2FA activado correctamente.');
     }
 
-    // Desactiva 2FA
     public function disable(Request $request)
     {
         $request->user()->update([
             'two_factor_enabled' => false,
-            'two_factor_secret'  => null,
+            'two_factor_secret' => null,
         ]);
 
         return redirect()->route('two-factor.setup')

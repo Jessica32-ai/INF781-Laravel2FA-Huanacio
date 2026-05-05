@@ -9,14 +9,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Ruta de verificación 2FA (solo auth, sin two-factor middleware para evitar loop)
 Route::middleware('auth')->group(function () {
-    Route::get('/two-factor/verify', [TwoFactorVerifyController::class, 'show'])->name('two-factor.verify');
-    Route::post('/two-factor/verify', [TwoFactorVerifyController::class, 'verify'])->name('two-factor.verify.post');
+    Route::get('/two-factor/verify', [TwoFactorVerifyController::class, 'show'])
+        ->name('two-factor.verify');
+
+    Route::post('/two-factor/verify', [TwoFactorVerifyController::class, 'verify'])
+        ->name('two-factor.verify.post');
 });
 
-// Rutas protegidas: requieren auth + verificación 2FA
 Route::middleware(['auth', 'verified', 'two-factor'])->group(function () {
+
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
@@ -25,10 +27,14 @@ Route::middleware(['auth', 'verified', 'two-factor'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Gestión de 2FA
-    Route::get('/two-factor/setup', [TwoFactorController::class, 'show'])->name('two-factor.setup');
-    Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
-    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    Route::get('/two-factor/setup', [TwoFactorController::class, 'show'])
+        ->name('two-factor.setup');
+
+    Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])
+        ->name('two-factor.enable');
+
+    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
+        ->name('two-factor.disable');
 });
 
 require __DIR__.'/auth.php';
